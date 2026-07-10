@@ -1,15 +1,17 @@
 package net.somyk.mapartcopyright.util;
 
-import net.minecraft.component.DataComponentTypes;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtList;
-import net.minecraft.nbt.NbtString;
-import net.minecraft.component.type.*;
-import net.minecraft.text.Style;
-import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
+import net.minecraft.core.component.DataComponentType;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.StringTag;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.chat.Style;
+import net.minecraft.network.chat.Component;
+import net.minecraft.ChatFormatting;
+import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.item.component.ItemLore;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -20,24 +22,24 @@ import static net.somyk.mapartcopyright.util.ModConfig.*;
 public class AuthorMethods {
     public static final String AUTHORS_KEY = "authors";
     public static final String PUBLIC_KEY = "public";
-    private static final Style TOOLTIP_STYLE = Style.EMPTY.withColor(Formatting.GRAY).withItalic(false);
+    private static final Style TOOLTIP_STYLE = Style.EMPTY.withColor(ChatFormatting.GRAY).withItalic(false);
 
-    public static boolean isAuthor(ItemStack itemStack, PlayerEntity playerEntity) {
+    public static boolean isAuthor(ItemStack itemStack, Player playerEntity) {
         return getAuthors(itemStack)
-                .map(authors -> authors.contains(NbtString.of(playerEntity.getName().getString())))
+                .map(authors -> authors.contains(StringTag.valueOf(playerEntity.getName().getString())))
                 .orElse(false);
     }
 
-    public static boolean isMainAuthor(ItemStack itemStack, PlayerEntity playerEntity) {
+    public static boolean isMainAuthor(ItemStack itemStack, Player playerEntity) {
         return getAuthors(itemStack)
                 .map(authors -> !authors.isEmpty() && authors.getString(0).orElse("").equals(playerEntity.getName().getString()))
                 .orElse(false);
     }
 
-    public static boolean canCopy(ItemStack itemStack, PlayerEntity playerEntity) {
+    public static boolean canCopy(ItemStack itemStack, Player playerEntity) {
         if (!getBooleanValue(disableCopy)) return true;
 
-        NbtCompound tag = getCustomData(itemStack);
+        CompoundTag tag = getCustomData(itemStack);
         Optional<Boolean> bl = tag.getBoolean(PUBLIC_KEY);
         if (bl.isPresent() && bl.get()) return true;
 
@@ -45,37 +47,37 @@ public class AuthorMethods {
     }
 
     public static boolean isPublic(ItemStack itemStack) {
-        NbtCompound tag = getCustomData(itemStack);
-        return tag.getBoolean(PUBLIC_KEY, false);
+        CompoundTag tag = getCustomData(itemStack);
+        return tag.getBooleanOr(PUBLIC_KEY, false);
     }
 
     public static boolean changeAccessibility(ItemStack itemStack) {
-        NbtCompound tag = getCustomData(itemStack);
+        CompoundTag tag = getCustomData(itemStack);
         tag.putBoolean(PUBLIC_KEY, !isPublic(itemStack));
-        itemStack.set(DataComponentTypes.CUSTOM_DATA, NbtComponent.of(tag));
+        itemStack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
         addLore(itemStack);
         return isPublic(itemStack);
     }
 
-    public static void createAuthorNBT(ItemStack itemStack, PlayerEntity playerEntity) {
-        NbtCompound tag = getCustomData(itemStack);
-        NbtList authors = new NbtList();
-        authors.add(NbtString.of(playerEntity.getName().getString()));
+    public static void createAuthorNBT(ItemStack itemStack, Player playerEntity) {
+        CompoundTag tag = getCustomData(itemStack);
+        ListTag authors = new ListTag();
+        authors.add(StringTag.valueOf(playerEntity.getName().getString()));
         tag.put(AUTHORS_KEY, authors);
-        itemStack.set(DataComponentTypes.CUSTOM_DATA, NbtComponent.of(tag));
+        itemStack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
         addLore(itemStack);
     }
 
     public static boolean modifyAuthorNBT(ItemStack itemStack, String playerName, int operation) {
-        NbtCompound tag = getCustomData(itemStack);
-        Optional<NbtList> optAuthors = tag.getList(AUTHORS_KEY);
-        NbtList authors = optAuthors.orElseGet(NbtList::new);
+        CompoundTag tag = getCustomData(itemStack);
+        Optional<ListTag> optAuthors = tag.getList(AUTHORS_KEY);
+        ListTag authors = optAuthors.orElseGet(ListTag::new);
 
         int index = findAuthorIndex(authors, playerName);
 
         boolean modified = false;
         if (operation == 1 && index == -1) {
-            authors.add(NbtString.of(playerName));
+            authors.add(StringTag.valueOf(playerName));
             modified = true;
         } else if (operation == 0 && index != -1) {
             authors.remove(index);
@@ -94,40 +96,40 @@ public class AuthorMethods {
         getAuthors(itemStack).ifPresent(authors -> {
             if (!authors.isEmpty()) {
                 addAuthorsToLore(itemStack, authors);
-            } else itemStack.remove(DataComponentTypes.LORE);
+            } else itemStack.remove(DataComponents.LORE);
         });
 
-        NbtCompound tag = getCustomData(itemStack);
+        CompoundTag tag = getCustomData(itemStack);
         Optional<Boolean> bl = tag.getBoolean(PUBLIC_KEY);
         if (bl.isPresent() && bl.get()) {
             //LoreComponent lore = (LoreComponent) itemStack.getOrDefault(DataComponentTypes.LORE, NbtComponent.DEFAULT);
-            LoreComponent lore = itemStack.getComponents().get(DataComponentTypes.LORE);
-            if(lore == null) lore = new LoreComponent(new ArrayList<>());
-            lore.lines().add(Text.literal(getStringValue(lorePublicDomain, LANG_CONFIG)).setStyle(Style.EMPTY.withColor(Formatting.DARK_GRAY).withItalic(false)));
-            itemStack.set(DataComponentTypes.LORE, lore);
+            ItemLore lore = itemStack.getComponents().get(DataComponents.LORE);
+            if(lore == null) lore = new ItemLore(new ArrayList<>());
+            lore.lines().add(Component.literal(getStringValue(lorePublicDomain, LANG_CONFIG)).setStyle(Style.EMPTY.withColor(ChatFormatting.DARK_GRAY).withItalic(false)));
+            itemStack.set(DataComponents.LORE, lore);
         } else {
-            LoreComponent lore = itemStack.getComponents().get(DataComponentTypes.LORE);
+            ItemLore lore = itemStack.getComponents().get(DataComponents.LORE);
             if (lore != null) {
-                lore.lines().remove(Text.literal(getStringValue(lorePublicDomain, LANG_CONFIG)).setStyle(Style.EMPTY.withColor(Formatting.DARK_GRAY).withItalic(false)));
-                itemStack.set(DataComponentTypes.LORE, lore);
+                lore.lines().remove(Component.literal(getStringValue(lorePublicDomain, LANG_CONFIG)).setStyle(Style.EMPTY.withColor(ChatFormatting.DARK_GRAY).withItalic(false)));
+                itemStack.set(DataComponents.LORE, lore);
             }
         }
     }
 
-    private static Optional<NbtList> getAuthors(ItemStack itemStack) {
-        NbtCompound tag = getCustomData(itemStack);
+    private static Optional<ListTag> getAuthors(ItemStack itemStack) {
+        CompoundTag tag = getCustomData(itemStack);
         return tag.getList(AUTHORS_KEY);
     }
 
-    public static NbtCompound getCustomData(ItemStack itemStack) {
-        return itemStack.getOrDefault(DataComponentTypes.CUSTOM_DATA, NbtComponent.DEFAULT).copyNbt();
+    public static CompoundTag getCustomData(ItemStack itemStack) {
+        return itemStack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
     }
 
-    private static void addAuthorsToLore(ItemStack itemStack, NbtList authors) {
+    private static void addAuthorsToLore(ItemStack itemStack, ListTag authors) {
         int maxPlayers = getIntValue(maxPlayerLore);
         int authorCount = Math.min(authors.size(), maxPlayers);
-        List<Text> loreLines = new ArrayList<>();
-        loreLines.add(Text.translatable("book.byAuthor", authors.getString(0).orElse("") + (authorCount > 1 ? "," : "")).setStyle(TOOLTIP_STYLE));
+        List<Component> loreLines = new ArrayList<>();
+        loreLines.add(Component.translatable("book.byAuthor", authors.getString(0).orElse("") + (authorCount > 1 ? "," : "")).setStyle(TOOLTIP_STYLE));
         StringBuilder line;
 
         for (int i = 1; i < authorCount; i += 2) {
@@ -139,13 +141,13 @@ public class AuthorMethods {
                 else if (i + 2 >= authorCount && i + 2 < authors.size()) line.append("...");
             } else if (i + 1 >= authorCount && i + 1 < authors.size()) line.append("...");
 
-            loreLines.add(Text.literal(line.toString()).setStyle(TOOLTIP_STYLE));
+            loreLines.add(Component.literal(line.toString()).setStyle(TOOLTIP_STYLE));
         }
 
-        itemStack.set(DataComponentTypes.LORE, new LoreComponent(loreLines));
+        itemStack.set(DataComponents.LORE, new ItemLore(loreLines));
     }
 
-    private static int findAuthorIndex(NbtList authors, String playerName) {
+    private static int findAuthorIndex(ListTag authors, String playerName) {
         for (int i = 0; i < authors.size(); i++) {
             if (authors.getString(i).orElse("").equalsIgnoreCase(playerName)) {
                 return i;
@@ -154,12 +156,12 @@ public class AuthorMethods {
         return -1;
     }
 
-    private static void updateAuthorsTag(ItemStack itemStack, NbtCompound tag, NbtList authors) {
+    private static void updateAuthorsTag(ItemStack itemStack, CompoundTag tag, ListTag authors) {
         if (authors.isEmpty()) {
             tag.remove(AUTHORS_KEY);
         } else {
             tag.put(AUTHORS_KEY, authors);
         }
-        itemStack.set(DataComponentTypes.CUSTOM_DATA, NbtComponent.of(tag));
+        itemStack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
     }
 }

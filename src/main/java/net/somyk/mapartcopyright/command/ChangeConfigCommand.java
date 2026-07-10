@@ -7,13 +7,13 @@ import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.tree.LiteralCommandNode;
 import me.lucko.fabric.api.permissions.v0.Permissions;
-import net.minecraft.command.CommandRegistryAccess;
-import net.minecraft.server.command.CommandManager;
-import net.minecraft.server.command.CommandManager.RegistrationEnvironment;
-import net.minecraft.server.command.ServerCommandSource;
-import net.minecraft.text.Style;
-import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
+import net.minecraft.commands.CommandBuildContext;
+import net.minecraft.commands.Commands;
+import net.minecraft.commands.Commands.CommandSelection;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.network.chat.Style;
+import net.minecraft.network.chat.Component;
+import net.minecraft.ChatFormatting;
 
 import java.util.function.Function;
 
@@ -21,21 +21,21 @@ import static net.somyk.mapartcopyright.MapArtCopyright.MOD_ID;
 import static net.somyk.mapartcopyright.util.ModConfig.*;
 
 public class ChangeConfigCommand {
-    public static void register(CommandDispatcher<ServerCommandSource> dispatcher, CommandRegistryAccess registryAccess, RegistrationEnvironment environment) {
-        LiteralCommandNode<ServerCommandSource> mapartCopyrightNode = CommandManager
+    public static void register(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext registryAccess, CommandSelection environment) {
+        LiteralCommandNode<CommandSourceStack> mapartCopyrightNode = Commands
                 .literal("map-art")
                 .build();
 
-        LiteralCommandNode<ServerCommandSource> configNode = CommandManager
+        LiteralCommandNode<CommandSourceStack> configNode = Commands
                 .literal("config")
                 .requires(Permissions.require( MOD_ID + ".change-config"))
                 .build();
 
-        LiteralCommandNode<ServerCommandSource> maxPlayerLoreNode = buildIntegerCommand(maxPlayerLore);
-        LiteralCommandNode<ServerCommandSource> disableCopyNode = buildBooleanCommand(disableCopy);
-        LiteralCommandNode<ServerCommandSource> authorsCanCopyNode = buildBooleanCommand(authorsCopy);
-        LiteralCommandNode<ServerCommandSource> publicDomainNode = buildBooleanCommand(publicDomain);
-        LiteralCommandNode<ServerCommandSource> cleanMapNode = buildBooleanCommand(cleanMap);
+        LiteralCommandNode<CommandSourceStack> maxPlayerLoreNode = buildIntegerCommand(maxPlayerLore);
+        LiteralCommandNode<CommandSourceStack> disableCopyNode = buildBooleanCommand(disableCopy);
+        LiteralCommandNode<CommandSourceStack> authorsCanCopyNode = buildBooleanCommand(authorsCopy);
+        LiteralCommandNode<CommandSourceStack> publicDomainNode = buildBooleanCommand(publicDomain);
+        LiteralCommandNode<CommandSourceStack> cleanMapNode = buildBooleanCommand(cleanMap);
 
         dispatcher.getRoot().addChild(mapartCopyrightNode);
         mapartCopyrightNode.addChild(configNode);
@@ -46,30 +46,30 @@ public class ChangeConfigCommand {
         configNode.addChild(cleanMapNode);
     }
 
-    private static final Style style = Style.EMPTY.withColor(Formatting.GRAY);
+    private static final Style style = Style.EMPTY.withColor(ChatFormatting.GRAY);
 
-    private static <T> LiteralCommandNode<ServerCommandSource> buildGenericCommand(
+    private static <T> LiteralCommandNode<CommandSourceStack> buildGenericCommand(
             String configKey,
             ArgumentType<T> argumentType,
-            Function<CommandContext<ServerCommandSource>, T> valueGetter) {
+            Function<CommandContext<CommandSourceStack>, T> valueGetter) {
 
-        return CommandManager
+        return Commands
                 .literal(configKey)
                 .executes(context -> {
-                    context.getSource().sendFeedback(
-                            () -> Text.literal(getStringValue(messageConfigValue, LANG_CONFIG)
+                    context.getSource().sendSuccess(
+                            () -> Component.literal(getStringValue(messageConfigValue, LANG_CONFIG)
                                             .formatted(configKey, getStringValue(configKey, CONFIG)))
                                     .setStyle(style),
                             false
                     );
                     return 1;
                 })
-                .then(CommandManager.argument("value", argumentType)
+                .then(Commands.argument("value", argumentType)
                         .executes(context -> {
                             final T value = valueGetter.apply(context);
                             setValue(configKey, value);
-                            context.getSource().sendFeedback(
-                                    () -> Text.literal(getStringValue(messageConfigValueUpdated, LANG_CONFIG)
+                            context.getSource().sendSuccess(
+                                    () -> Component.literal(getStringValue(messageConfigValueUpdated, LANG_CONFIG)
                                                     .formatted(configKey, value))
                                             .setStyle(style),
                                     true
@@ -79,7 +79,7 @@ public class ChangeConfigCommand {
                 .build();
     }
 
-    private static LiteralCommandNode<ServerCommandSource> buildBooleanCommand(String configKey) {
+    private static LiteralCommandNode<CommandSourceStack> buildBooleanCommand(String configKey) {
         return buildGenericCommand(
                 configKey,
                 BoolArgumentType.bool(),
@@ -87,7 +87,7 @@ public class ChangeConfigCommand {
         );
     }
 
-    private static LiteralCommandNode<ServerCommandSource> buildIntegerCommand(String configKey) {
+    private static LiteralCommandNode<CommandSourceStack> buildIntegerCommand(String configKey) {
         return buildGenericCommand(
                 configKey,
                 IntegerArgumentType.integer(),
