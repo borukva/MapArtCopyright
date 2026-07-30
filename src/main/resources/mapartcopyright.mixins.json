@@ -3,8 +3,6 @@
   "package": "net.somyk.mapartcopyright.mixin",
   "compatibilityLevel": "JAVA_25",
   "mixins": [
-    "CartographyTableMenu$4Mixin",
-    "CartographyTableMenu$5Mixin",
     "CartographyTableMenuMixin",
     "CrafterBlockMixin",
     "CraftingMenuMixin",

@@ -22,8 +22,6 @@ public class ModConfig {
     public static final String disableCopy = "disableCopy";
     public static final String authorsCopy = "authorsCanCopy";
     public static final String publicDomain = "publicDomainFeature";
-    public static final String cleanMap = "cleanMap";
-
 
     private static final String LANG = "lang";
     public static final String LANG_CONFIG = LANG + ".yml";
@@ -71,14 +69,12 @@ public class ModConfig {
         config.addDefault(disableCopy, true);
         config.addDefault(authorsCopy, true);
         config.addDefault(publicDomain, true);
-        config.addDefault(cleanMap, false);
 
         config.setCommentFormat(YamlCommentFormat.PRETTY);
         config.setComment(maxPlayerLore, "You can change how many of them are displayed");
         config.setComment(disableCopy, "Nobody can make a copy of a map (except authors if 'authorsCanCopy' is 'true')");
         config.setComment(publicDomain, "Main author can transfer a canvas to the public domain (all players can copy the canvas).\n" +
                 "Doesn't work if `disableCopy` is `false`");
-        config.setComment(cleanMap, "Allows to clean a map with a bucket or a bottle of water in a cartography table");
 
         lang.addDefault(messageConfigValue, "'%s' currently is '%s'");
         lang.addDefault(messageConfigValueUpdated, "'%s' updated to '%s'");

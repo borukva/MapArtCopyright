@@ -1,6 +1,6 @@
 {
 	"schemaVersion": 1,
-	"id": "mapartcopyright",
+	"id": "map-art-copyright",
 	"version": "${version}",
 	"name": "MapArtCopyright",
 	"description": "Mod adds copyright and other functionality for filled maps",
@@ -11,12 +11,15 @@
 		"sources": "https://github.com/borukva/MapArtCopyright",
 		"discord": "somyk"
 	},
-	"icon": "assets/mapartcopyright/icon.png",
+	"icon": "assets/map-art-copyright/icon.png",
 	"license": "MPL 2.0",
 	"environment": "*",
 	"entrypoints": {
 		"main": [
 			"net.somyk.mapartcopyright.MapArtCopyright"
+		],
+		"fabric-datagen": [
+			"net.somyk.mapartcopyright.ModDataGenerator"
 		]
 	},
 	"mixins": [
@@ -24,7 +27,7 @@
 	],
 	"depends": {
 		"fabricloader": ">=0.19.2",
-		"minecraft": "26.1.2",
+		"minecraft": ">=26.1.2",
 		"java": ">=25",
 		"fabric-api": "*"
 	}

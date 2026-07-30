@@ -15,9 +15,6 @@ authorsCanCopy: true
 # Main author can transfer a canvas to the public domain (all players can copy the canvas).
 # Doesn't work if `disableCopy` is `false`
 publicDomainFeature: true
-
-# Allows to clean a map with a bucket or a bottle of water in a cartography table
-cleanMap: false
 ```
 
 You can manage config in-game with the command `/map-art config <config-value>`. <br>

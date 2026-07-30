@@ -35,7 +35,6 @@ public class ChangeConfigCommand {
         LiteralCommandNode<CommandSourceStack> disableCopyNode = buildBooleanCommand(disableCopy);
         LiteralCommandNode<CommandSourceStack> authorsCanCopyNode = buildBooleanCommand(authorsCopy);
         LiteralCommandNode<CommandSourceStack> publicDomainNode = buildBooleanCommand(publicDomain);
-        LiteralCommandNode<CommandSourceStack> cleanMapNode = buildBooleanCommand(cleanMap);
 
         dispatcher.getRoot().addChild(mapartCopyrightNode);
         mapartCopyrightNode.addChild(configNode);
@@ -43,7 +42,6 @@ public class ChangeConfigCommand {
         configNode.addChild(disableCopyNode);
         configNode.addChild(authorsCanCopyNode);
         configNode.addChild(publicDomainNode);
-        configNode.addChild(cleanMapNode);
     }
 
     private static final Style style = Style.EMPTY.withColor(ChatFormatting.GRAY);

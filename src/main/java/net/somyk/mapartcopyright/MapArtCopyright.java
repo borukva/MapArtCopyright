@@ -2,6 +2,7 @@ package net.somyk.mapartcopyright;
 
 import net.fabricmc.api.ModInitializer;
 
+import net.minecraft.resources.Identifier;
 import net.somyk.mapartcopyright.util.ModCommandsRegister;
 import net.somyk.mapartcopyright.util.ModConfig;
 import org.slf4j.Logger;
@@ -15,5 +16,9 @@ public class MapArtCopyright implements ModInitializer {
 	public void onInitialize() {
 		ModConfig.registerConfigs();
 		ModCommandsRegister.registerCommands();
+	}
+
+	public static Identifier id(String path) {
+		return Identifier.fromNamespaceAndPath(MOD_ID, path);
 	}
 }
