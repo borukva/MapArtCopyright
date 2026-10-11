@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "map-art-copyright:map"
+        "recipes": "map-art-copyright:map"
       },
       "trigger": "minecraft:recipe_unlocked"
     },
